@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentChain Remittance Flow</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d1117;color:#c9d1d9;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+
+.hero{text-align:center;padding:4rem 2rem 3rem;position:relative}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;border:1px solid #30363d;border-radius:999px;padding:6px 16px;font-size:11px;letter-spacing:0.12em;color:#8b949e;margin-bottom:2rem;text-transform:uppercase}
+.hero-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:#2ea8a0;display:inline-block}
+.hero h1{font-size:clamp(3rem,8vw,5.5rem);font-weight:800;line-height:1.05;letter-spacing:-0.02em;color:#2dd4bf;margin-bottom:1.5rem}
+.hero .sub{font-size:14px;color:#6e7681;line-height:1.6}
+.hero .sub-en{font-size:12px;color:#484f58;margin-top:4px;font-style:italic}
+
+.divider{text-align:center;font-size:11px;letter-spacing:0.15em;color:#484f58;padding:1rem 0;text-transform:uppercase;margin:0.5rem 0}
+.divider span{background:#0d1117;padding:0 1rem;position:relative}
+.divider::before{content:'';display:block;border-top:1px solid #21262d;margin-top:0.6rem;margin-top:-0.5rem}
+
+.overview-wrap{padding:0 2rem 3rem}
+.overview-card{background:#161b22;border:1px solid #30363d;border-radius:16px;padding:2rem;display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap;gap:8px}
+.flow-node{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 16px;min-width:110px}
+.flow-node .fi{font-size:2rem;line-height:1}
+.flow-node .fn{font-size:16px;font-weight:700;color:#e6edf3;letter-spacing:0.05em}
+.flow-node .fl{font-size:11px;color:#8b949e;text-align:center}
+.flow-node .fsl{font-size:10px;color:#484f58;text-align:center}
+.flow-arr{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 4px}
+.flow-arr .arr-line{display:flex;align-items:center;gap:2px}
+.flow-arr .arr-label{font-size:9px;color:#484f58;text-align:center;letter-spacing:0.05em}
+.arr-svg{color:#2ea8a0}
+
+.section{padding:0 2rem 3rem}
+.section-label{font-size:10px;letter-spacing:0.2em;color:#484f58;text-transform:uppercase;text-align:center;margin-bottom:1.5rem}
+.section-title{font-size:20px;font-weight:700;color:#e6edf3;margin-bottom:4px}
+.section-title-en{font-size:12px;color:#484f58;font-style:italic;margin-bottom:1.5rem}
+.section-header-row{display:flex;align-items:flex-start;gap:16px;margin-bottom:1.5rem}
+.section-icon{width:44px;height:44px;border-radius:12px;background:#1c2128;border:1px solid #30363d;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+
+.steps{display:flex;flex-direction:column;gap:1px}
+.step{background:#161b22;border:1px solid #21262d;border-radius:12px;padding:16px 20px;display:flex;gap:14px;margin-bottom:8px;transition:border-color 0.2s}
+.step:hover{border-color:#30363d}
+.step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+.num-default{background:#1c2128;border:1px solid #30363d;color:#6e7681}
+.num-teal{background:#0d2b2a;border:1px solid #2ea8a0;color:#2dd4bf}
+.num-amber{background:#2b1d0a;border:1px solid #d29922;color:#e3b341}
+.num-green{background:#0f2d1a;border:1px solid #3fb950;color:#56d364}
+.step-body{flex:1}
+.step-main{font-size:13px;font-weight:600;color:#e6edf3;margin-bottom:4px;line-height:1.4}
+.step-sub{font-size:11px;color:#6e7681;line-height:1.5}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;letter-spacing:0.03em}
+.tag-teal{background:#0d2b2a;color:#2dd4bf;border:1px solid #164b46}
+.tag-amber{background:#2b1d0a;color:#e3b341;border:1px solid #4a310f}
+.tag-gray{background:#1c2128;color:#8b949e;border:1px solid #30363d}
+.tag-red{background:#2b1116;color:#f85149;border:1px solid #4a1520}
+.tag-green{background:#0f2d1a;color:#56d364;border:1px solid #1a4a28}
+
+.bank-box{background:#0d1f2b;border:1px solid #1d4a6a;border-radius:12px;padding:16px 20px;margin-bottom:12px}
+.bank-box-title{font-size:11px;font-weight:700;color:#2dd4bf;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px}
+.bank-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:6px 0;border-bottom:1px solid #1c2d3a}
+.bank-row:last-child{border-bottom:none}
+.bank-key{color:#6e7681}
+.bank-val{font-family:'Courier New',monospace;color:#2dd4bf;font-size:11px}
+
+.jpyc-box{background:#0d2320;border:1px solid #164b46;border-radius:12px;padding:14px 18px;margin-bottom:16px}
+.jpyc-box-title{font-size:11px;font-weight:700;color:#2dd4bf;margin-bottom:6px}
+.jpyc-box p{font-size:12px;color:#8b949e;line-height:1.6}
+
+.plan-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;margin-top:12px}
+.plan-table th{background:#1c2128;padding:8px 12px;text-align:left;font-size:10px;color:#6e7681;letter-spacing:0.1em;text-transform:uppercase;border-bottom:1px solid #30363d}
+.plan-table th:first-child{border-radius:8px 0 0 0}
+.plan-table th:last-child{border-radius:0 8px 0 0}
+.plan-table td{padding:10px 12px;border-bottom:1px solid #21262d;color:#c9d1d9}
+.plan-table tr:last-child td{border-bottom:none}
+.plan-table tr:last-child td:first-child{border-radius:0 0 0 8px}
+.plan-table tr:last-child td:last-child{border-radius:0 0 8px 0}
+.plan-wrap{background:#161b22;border:1px solid #30363d;border-radius:12px;overflow:hidden}
+
+.notif-box{background:#161b22;border:1px solid #21262d;border-radius:12px;padding:14px 18px;display:flex;align-items:flex-start;gap:12px;margin-bottom:8px}
+.notif-icon{font-size:18px;flex-shrink:0;margin-top:2px}
+.notif-msg{font-size:12px;color:#8b949e;line-height:1.6}
+.notif-msg strong{color:#e6edf3;font-weight:600}
+
+.security-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.sec-item{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:14px 10px;text-align:center}
+.sec-num{font-size:10px;color:#484f58;margin-bottom:6px;font-variant-numeric:tabular-nums;font-family:monospace}
+.sec-label{font-size:11px;color:#c9d1d9;font-weight:600;line-height:1.3}
+.sec-note{text-align:center;font-size:11px;color:#484f58;margin-top:12px;padding:0 2rem}
+
+.footer{text-align:center;padding:3rem 2rem;border-top:1px solid #21262d;margin-top:2rem}
+.footer-patent{font-size:14px;font-weight:700;color:#2dd4bf;margin-bottom:6px;letter-spacing:0.05em}
+.footer-powered{font-size:11px;color:#484f58}
+
+@media(max-width:600px){
+  .security-grid{grid-template-columns:repeat(3,1fr)}
+  .overview-card{flex-direction:column}
+  .flow-arr{transform:rotate(90deg)}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">RentChain — Complete Remittance Flow</div>
+  <h1>送金フロー<br>完全解説</h1>
+  <div class="sub">銀行口座入金から海外着金まで、全19ステップ詳細説明</div>
+  <div class="sub-en">From bank transfer to overseas receipt — all 19 steps explained</div>
+</div>
+
+<div class="divider"><span>全体像 / OVERVIEW</span></div>
+
+<div class="overview-wrap">
+  <div class="overview-card">
+    <div class="flow-node">
+      <div class="fi">🇯🇵</div>
+      <div class="fn">送金者</div>
+      <div class="fl">技能実習生（日本）</div>
+      <div class="fsl">Sender / Japan</div>
+    </div>
+    <div class="flow-arr">
+      <div class="arr-line">
+        <svg width="48" height="16" viewBox="0 0 48 16" class="arr-svg"><line x1="2" y1="8" x2="38" y2="8" stroke="#2ea8a0" stroke-width="1.5"/><polyline points="32,3 42,8 32,13" fill="none" stroke="#2ea8a0" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="arr-label">銀行振込</div>
+    </div>
+    <div class="flow-node">
+      <div class="fi">🏦</div>
+      <div class="fn">銀行</div>
+      <div class="fl">JPYC購入</div>
+      <div class="fsl">Bank / JPYC</div>
+    </div>
+    <div class="flow-arr">
+      <div class="arr-line">
+        <svg width="48" height="16" viewBox="0 0 48 16" class="arr-svg"><line x1="2" y1="8" x2="38" y2="8" stroke="#2ea8a0" stroke-width="1.5"/><polyline points="32,3 42,8 32,13" fill="none" stroke="#2ea8a0" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="arr-label">WhatsApp<br>PIN+SBT確認</div>
+    </div>
+    <div class="flow-node">
+      <div class="fi">🤖</div>
+      <div class="fn">AIエージェント</div>
+      <div class="fl">SBT認証・自動送金</div>
+      <div class="fsl">AI Agent / Auto</div>
+    </div>
+    <div class="flow-arr">
+      <div class="arr-line">
+        <svg width="48" height="16" viewBox="0 0 48 16" class="arr-svg"><line x1="2" y1="8" x2="38" y2="8" stroke="#2ea8a0" stroke-width="1.5"/><polyline points="32,3 42,8 32,13" fill="none" stroke="#2ea8a0" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="arr-label">USDC<br>Base L2</div>
+    </div>
+    <div class="flow-node">
+      <div class="fi">🇵🇭</div>
+      <div class="fn">受取人</div>
+      <div class="fl">家族・GCash受取</div>
+      <div class="fsl">Recipient / GCash</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"><span>事前準備（初回のみ）— 送金者 / SETUP — SENDER</span></div>
+
+<div class="section">
+  <div class="section-header-row">
+    <div class="section-icon">🇯🇵</div>
+    <div>
+      <div class="section-title">送金者の初回登録</div>
+      <div class="section-title-en">One-time registration for the sender</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-num num-default">1</div><div class="step-body"><div class="step-main">RentChainのアプリにメールアドレスで登録する</div><div class="step-sub">Register on RentChain app with email address</div><div class="tags"><span class="tag tag-gray">📱 アプリ登録</span></div></div></div>
+    <div class="step"><div class="step-num num-default">2</div><div class="step-body"><div class="step-main">RentChainがウォレット（財布）を自動で作成する</div><div class="step-sub">RentChain auto-creates a crypto wallet — no technical knowledge needed</div><div class="tags"><span class="tag tag-teal">⚡ 自動生成 / Auto-generated</span></div></div></div>
+    <div class="step"><div class="step-num num-default">3</div><div class="step-body"><div class="step-main">KYC（本人確認）を完了する</div><div class="step-sub">Complete KYC identity verification with passport or residence card</div><div class="tags"><span class="tag tag-amber">🔐 本人確認 / KYC</span></div></div></div>
+    <div class="step"><div class="step-num num-default">4</div><div class="step-body"><div class="step-main">管理者がRentalSBT（入居証明トークン）を発行する</div><div class="step-sub">Admin issues RentalSBT — proof of tenancy recorded on blockchain, tamper-proof</div><div class="tags"><span class="tag tag-teal">⛓ オンチェーン</span><span class="tag tag-amber">🔐 KYC済み証明</span></div></div></div>
+    <div class="step"><div class="step-num num-default">5</div><div class="step-body"><div class="step-main">AgentSBT（AIエージェント権限トークン）を発行する</div><div class="step-sub">Issue AgentSBT — delegate transaction authority to AI agent</div><div class="tags"><span class="tag tag-teal">🤖 AI委譲 / Delegation</span><span class="tag tag-teal">⛓ オンチェーン</span></div></div></div>
+    <div class="step"><div class="step-num num-default">6</div><div class="step-body"><div class="step-main">PINコード（4〜6桁の暗証番号）を登録する</div><div class="step-sub">Register PIN code (4-6 digits) — required for every transaction, never share it</div><div class="tags"><span class="tag tag-red">🔒 セキュリティ / Security</span></div></div></div>
+    <div class="step"><div class="step-num num-default">7</div><div class="step-body"><div class="step-main">送金先（受取人）のWhatsApp番号を登録する</div><div class="step-sub">Register recipient's WhatsApp number as remittance destination</div><div class="tags"><span class="tag tag-green">✅ 登録完了 / Setup Complete</span></div></div></div>
+  </div>
+</div>
+
+<div class="divider"><span>事前準備（初回のみ）— 受取人 / SETUP — RECIPIENT</span></div>
+
+<div class="section">
+  <div class="section-header-row">
+    <div class="section-icon">🇵🇭</div>
+    <div>
+      <div class="section-title">受取人の初回登録</div>
+      <div class="section-title-en">One-time registration for the recipient</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-num num-default">8</div><div class="step-body"><div class="step-main">RentChainが受取人のウォレット（財布）を自動で作成する</div><div class="step-sub">RentChain auto-creates recipient's wallet — recipient doesn't need to know about crypto</div><div class="tags"><span class="tag tag-teal">⚡ 自動生成 / Auto-generated</span></div></div></div>
+    <div class="step"><div class="step-num num-default">9</div><div class="step-body"><div class="step-main">RecipientSBT（受取人証明トークン）を自動発行する</div><div class="step-sub">Auto-issue RecipientSBT — no SBT means no transfer is possible</div><div class="tags"><span class="tag tag-teal">⛓ オンチェーン</span><span class="tag tag-amber">🔐 受取人証明</span></div></div></div>
+    <div class="step"><div class="step-num num-default">10</div><div class="step-body"><div class="step-main">受取人のWhatsAppに登録完了通知が届く</div><div class="step-sub">"You are registered on RentChain and ready to receive funds ✅"</div><div class="tags"><span class="tag tag-gray">📱 WhatsApp通知</span></div></div></div>
+    <div class="step"><div class="step-num num-default">11</div><div class="step-body"><div class="step-main">Coins.phアプリをインストールしてKYCを完了する</div><div class="step-sub">Install Coins.ph app and complete KYC — most popular financial app in Philippines, free to use</div><div class="tags"><span class="tag tag-gray">🇵🇭 Coins.ph</span></div></div></div>
+    <div class="step"><div class="step-num num-default">12</div><div class="step-body"><div class="step-main">GCashアカウントを開設してCoins.phと連携する</div><div class="step-sub">Open GCash account and link to Coins.ph — Philippines' largest e-wallet, usable at ATMs and stores</div><div class="tags"><span class="tag tag-green">💚 GCash連携</span><span class="tag tag-green">✅ 準備完了 / Ready</span></div></div></div>
+  </div>
+</div>
+
+<div class="divider"><span>送金実行（毎回）ステップ1 / EVERY TRANSACTION — STEP 1</span></div>
+
+<div class="section">
+  <div class="section-header-row">
+    <div class="section-icon">🏦</div>
+    <div>
+      <div class="section-title">銀行口座振込でJPYCを購入する</div>
+      <div class="section-title-en">Purchase JPYC via bank transfer</div>
+    </div>
+  </div>
+  <div class="jpyc-box">
+    <div class="jpyc-box-title">💡 JPYCとは / What is JPYC?</div>
+    <p>JPYCは日本円と1:1で連動するデジタル通貨（ステーブルコイン）です。1JPYC = 1円。銀行口座振込で購入できます。<br>
+    JPYC is a Japanese yen-pegged stablecoin. 1 JPYC = 1 JPY. Purchasable via bank transfer.</p>
+  </div>
+  <div class="bank-box">
+    <div class="bank-box-title">🏦 JPYC購入用 振込先口座 / Bank Account for JPYC Purchase</div>
+    <div class="bank-row"><span class="bank-key">銀行名</span><span class="bank-val">○○銀行</span></div>
+    <div class="bank-row"><span class="bank-key">支店名</span><span class="bank-val">○○支店</span></div>
+    <div class="bank-row"><span class="bank-key">口座種別</span><span class="bank-val">普通</span></div>
+    <div class="bank-row"><span class="bank-key">口座番号</span><span class="bank-val">1234567</span></div>
+    <div class="bank-row"><span class="bank-key">名義人</span><span class="bank-val">JPYC カブシキガイシャ</span></div>
+    <div class="bank-row"><span class="bank-key">振込人名義</span><span class="bank-val">アプリに表示される専用コードを入力</span></div>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-num num-teal">①</div><div class="step-body"><div class="step-main">RentChainアプリで「送金する」をタップして金額を入力する</div><div class="step-sub">例：「30,000円送金」 / Open RentChain app, tap "Send Money" and enter amount (e.g. ¥30,000)</div><div class="tags"><span class="tag tag-gray">📱 アプリ操作</span></div></div></div>
+    <div class="step"><div class="step-num num-teal">②</div><div class="step-body"><div class="step-main">アプリが振込先口座と専用の振込人名義コードを発行する</div><div class="step-sub">App generates dedicated transfer instructions with a unique sender code for automatic matching</div><div class="tags"><span class="tag tag-teal">📲 振込情報発行</span></div></div></div>
+    <div class="step"><div class="step-num num-teal">③</div><div class="step-body"><div class="step-main">スマホ・ATM・ネットバンキングから振込先口座へ振り込む</div><div class="step-sub">Transfer from your bank app, ATM, or internet banking to the displayed account<br>※ 振込人名義に専用コードを必ず入力すること — Must include the unique sender code in the transfer name field</div><div class="tags"><span class="tag tag-teal">🏦 銀行振込 / Bank Transfer</span></div></div></div>
+    <div class="step"><div class="step-num num-teal">④</div><div class="step-body"><div class="step-main">30,000円を振り込む</div><div class="step-sub">Transfer ¥30,000 — bank transfer, internet banking, or ATM</div><div class="tags"><span class="tag tag-gray">💴 銀行振込</span></div></div></div>
+    <div class="step"><div class="step-num num-teal">⑤</div><div class="step-body"><div class="step-main">30,000JPYCがRentChainのウォレットに自動で入金される</div><div class="step-sub">30,000 JPYC automatically credited to RentChain wallet — confirmed in app (same day to next business day)</div><div class="tags"><span class="tag tag-teal">⚡ 自動入金</span><span class="tag tag-teal">⛓ 記録済み</span></div></div></div>
+  </div>
+</div>
+
+<div class="divider"><span>送金実行（毎回）ステップ2 / EVERY TRANSACTION — STEP 2</span></div>
+
+<div class="section">
+  <div class="section-header-row">
+    <div class="section-icon">💬</div>
+    <div>
+      <div class="section-title">WhatsAppで送金を指示する</div>
+      <div class="section-title-en">Send remittance instruction via WhatsApp</div>
+    </div>
+  </div>
+  <div class="bank-box" style="background:#0d2320;border-color:#164b46;">
+    <div class="bank-box-title">📱 送金メッセージの例 / Example Message</div>
+    <div style="font-size:22px;font-weight:700;color:#2dd4bf;margin:8px 0;">「3万円送って #1234」</div>
+    <div style="font-size:11px;color:#6e7681;">"Send 30,000 yen #1234" — just amount + PIN code, that's all you need to type</div>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-num num-teal">⑥</div><div class="step-body"><div class="step-main">WhatsAppでRentChainのAIエージェントに送金メッセージを送る</div><div class="step-sub">Send message to RentChain AI agent on WhatsApp — just amount + PIN, nothing else required</div><div class="tags"><span class="tag tag-gray">📱 WhatsApp</span><span class="tag tag-teal">🤖 AIエージェント受信</span></div></div></div>
+  </div>
+</div>
+
+<div class="divider"><span>送金実行（毎回）ステップ3 / EVERY TRANSACTION — STEP 3</span></div>
+
+<div class="section">
+  <div class="section-header-row">
+    <div class="section-icon">🔐</div>
+    <div>
+      <div class="section-title">AIエージェントが5層のセキュリティ確認を行う</div>
+      <div class="section-title-en">AI agent performs 5-layer security verification</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-num num-amber">⑦</div><div class="step-body"><div class="step-main">【第1層】PINコードを確認する</div><div class="step-sub">Layer 1 — PIN verification: even if phone is stolen, wrong PIN = transfer blocked</div><div class="tags"><span class="tag tag-red">🔒 第1層 / Layer 1</span></div></div></div>
+    <div class="step"><div class="step-num num-amber">⑧</div><div class="step-body"><div class="step-main">【第2層】AgentSBTが有効か確認する（スマートコントラクト）</div><div class="step-sub">Layer 2 — Verify AgentSBT on smart contract — expired or revoked SBTs are automatically rejected</div><div class="tags"><span class="tag tag-red">🔒 第2層 / Layer 2</span><span class="tag tag-teal">⛓ スマートコントラクト</span></div></div></div>
+    <div class="step"><div class="step-num num-amber">⑨</div><div class="step-body"><div class="step-main">【第3層】送金者のRentalSBT（KYC済み証明）が有効か確認する</div><div class="step-sub">Layer 3 — Verify sender's RentalSBT (KYC proof) — move-out or invalid KYC blocks the transfer</div><div class="tags"><span class="tag tag-red">🔒 第3層 / Layer 3</span></div></div></div>
+    <div class="step"><div class="step-num num-amber">⑩</div><div class="step-body"><div class="step-main">【第4層】受取人のRecipientSBTが有効か確認する</div><div class="step-sub">Layer 4 — Verify RecipientSBT — transfer to unregistered recipients is technically impossible</div><div class="tags"><span class="tag tag-red">🔒 第4層 / Layer 4</span><span class="tag tag-teal">⛓ スマートコントラクト</span></div></div></div>
+    <div class="step"><div class="step-num num-amber">⑪</div><div class="step-body"><div class="step-main">【第5層】今月の送金上限・回数をプランに応じて確認する</div><div class="step-sub">Layer 5 — Check monthly limit and transaction count based on subscription plan</div><div class="tags"><span class="tag tag-red">🔒 第5層 / Layer 5</span></div>
+      <div class="plan-wrap" style="margin-top:12px;">
+        <table class="plan-table">
+          <thead><tr><th>プラン / Plan</th><th>条件 / Condition</th><th>月額 / Fee</th><th>送金上限 / Limit</th><th>回数 / Count</th></tr></thead>
+          <tbody>
+            <tr><td>🥉 ブロンズ / Bronze</td><td>入居0〜6ヶ月</td><td>2,980円</td><td>月10万円</td><td>5回</td></tr>
+            <tr><td>🥈 シルバー / Silver</td><td>入居6〜24ヶ月</td><td>1,980円</td><td>月15万円</td><td>7回</td></tr>
+            <tr><td>🥇 ゴールド / Gold</td><td>入居24ヶ月以上</td><td>980円</td><td>月20万円</td><td>10回</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<div class="divider"><span>送金実行（毎回）ステップ4 / EVERY TRANSACTION — STEP 4</span></div>
+
+<div class="section">
+  <div class="section-header-row">
+    <div class="section-icon">⛓</div>
+    <div>
+      <div class="section-title">ブロックチェーン上で送金を実行する</div>
+      <div class="section-title-en">Execute transfer on blockchain</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-num num-green">⑫</div><div class="step-body"><div class="step-main">JPYC→USDC（ドル建てステーブルコイン）に自動換算する</div><div class="step-sub">Auto-convert JPYC to USDC at real-time rate (e.g. 30,000 JPYC ÷ 150 ≈ 200 USDC)</div><div class="tags"><span class="tag tag-teal">⚡ 自動換算 / Auto Convert</span></div></div></div>
+    <div class="step"><div class="step-num num-green">⑬</div><div class="step-body"><div class="step-main">Base L2（高速・低コストブロックチェーン）でUSDCを受取人のウォレットに送金する</div><div class="step-sub">Send USDC to recipient's wallet via Base L2 — fees under ¥10, completes in seconds</div><div class="tags"><span class="tag tag-teal">⛓ Base L2</span><span class="tag tag-teal">⚡ 数秒 / Seconds</span></div></div></div>
+    <div class="step"><div class="step-num num-green">⑭</div><div class="step-body"><div class="step-main">TX Hash（取引証明番号）がブロックチェーンに永久記録される</div><div class="step-sub">TX Hash permanently recorded on blockchain — publicly verifiable, tamper-proof proof of transfer</div><div class="tags"><span class="tag tag-teal">⛓ 永久記録 / Immutable</span><span class="tag tag-red">🔐 改ざん不可</span></div></div></div>
+  </div>
+</div>
+
+<div class="divider"><span>送金実行（毎回）ステップ5 / EVERY TRANSACTION — STEP 5</span></div>
+
+<div class="section">
+  <div class="section-header-row">
+    <div class="section-icon">🇵🇭</div>
+    <div>
+      <div class="section-title">フィリピンで自動着金・出金する</div>
+      <div class="section-title-en">Auto deposit and payout in Philippines</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-num num-teal">⑮</div><div class="step-body"><div class="step-main">AIエージェントがCoins.ph APIに自動でUSDCを送金する</div><div class="step-sub">AI agent automatically sends USDC to Coins.ph via API — recipient does nothing</div><div class="tags"><span class="tag tag-teal">🤖 自動 / Automatic</span><span class="tag tag-gray">🇵🇭 Coins.ph API</span></div></div></div>
+    <div class="step"><div class="step-num num-teal">⑯</div><div class="step-body"><div class="step-main">Coins.phでUSDC→フィリピンペソ（PHP）に自動換金される</div><div class="step-sub">Coins.ph auto-converts USDC to Philippine Peso (e.g. 200 USDC × 57 ≈ ₱11,400)</div><div class="tags"><span class="tag tag-teal">⚡ 自動換金 / Auto Convert</span></div></div></div>
+    <div class="step"><div class="step-num num-teal">⑰</div><div class="step-body"><div class="step-main">受取人のGCashに自動で出金される</div><div class="step-sub">Funds auto-deposited to recipient's GCash — withdraw at ATM or use at stores</div><div class="tags"><span class="tag tag-green">✅ 着金完了 / Received</span><span class="tag tag-green">💚 GCash</span></div></div></div>
+  </div>
+</div>
+
+<div class="divider"><span>送金実行（毎回）ステップ6 / EVERY TRANSACTION — STEP 6</span></div>
+
+<div class="section">
+  <div class="section-header-row">
+    <div class="section-icon">📱</div>
+    <div>
+      <div class="section-title">WhatsAppで完了通知が届く</div>
+      <div class="section-title-en">Completion notification via WhatsApp</div>
+    </div>
+  </div>
+  <div class="notif-box">
+    <div class="notif-icon">📱</div>
+    <div><div style="font-size:10px;color:#484f58;margin-bottom:4px;">送金者通知 / Sender Notified ⑱</div>
+    <div class="notif-msg"><strong>「Maria Santosに¥30,000送金しました✅ TX: 0x1234... / 約11,400ペソ」</strong></div></div>
+  </div>
+  <div class="notif-box">
+    <div class="notif-icon">📱</div>
+    <div><div style="font-size:10px;color:#484f58;margin-bottom:4px;">受取人通知 / Recipient Notified ⑲</div>
+    <div class="notif-msg"><strong>「¥30,000（約11,400ペソ）がGCashに届きました✅」</strong></div></div>
+  </div>
+</div>
+
+<div class="divider"><span>セキュリティ設計 / SECURITY ARCHITECTURE</span></div>
+
+<div class="section">
+  <div class="security-grid">
+    <div class="sec-item"><div class="sec-num">01</div><div class="sec-label">PINコード<br>PIN Authorization</div></div>
+    <div class="sec-item"><div class="sec-num">02</div><div class="sec-label">AgentSBT検証<br>AgentSBT Check</div></div>
+    <div class="sec-item"><div class="sec-num">03</div><div class="sec-label">RentalSBT検証<br>RentalSBT Check</div></div>
+    <div class="sec-item"><div class="sec-num">04</div><div class="sec-label">RecipientSBT検証<br>RecipientSBT Check</div></div>
+    <div class="sec-item"><div class="sec-num">05</div><div class="sec-label">送金上限制御<br>Monthly Limit</div></div>
+  </div>
+  <div class="sec-note">第三者による不正送金は技術的に不可能<br><span style="font-size:10px;color:#30363d;">Unauthorized transfers are technically impossible — enforced at the smart contract level</span></div>
+</div>
+
+<div class="footer">
+  <div class="footer-patent">特許第7214286号 / Patent No. 7214286</div>
+  <div class="footer-powered">RentChain — Patent No. 7214286<br>Powered by Base L2 · Privy · JPYC · Coins.ph · AgentSBT</div>
+</div>
+
+</body>
+</html>
